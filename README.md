@@ -62,7 +62,7 @@ erDiagram
     Student {
         INTEGER student_id PK
         TEXT name
-        TEXT email UNIQUE
+        TEXT email
         INTEGER batch_year
         TEXT department
         TEXT password_hash
@@ -71,7 +71,7 @@ erDiagram
     Alumni {
         INTEGER alumni_id PK
         TEXT name
-        TEXT email UNIQUE
+        TEXT email
         INTEGER graduation_year
         TEXT company
         TEXT role
@@ -84,7 +84,7 @@ erDiagram
 
     Domain {
         INTEGER domain_id PK
-        TEXT domain_name UNIQUE
+        TEXT domain_name
     }
 
     AlumniDomain {
