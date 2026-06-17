@@ -5,6 +5,7 @@ import { sessionTypes } from '../data/constants';
 import { api } from '../lib/api';
 import { cn, initials } from '../lib/utils';
 import { SectionHeader } from '../components/SectionHeader';
+import { AchievementsSection } from '../components/AchievementBadge';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
@@ -179,6 +180,8 @@ export function Profile({ currentUser, domains, onUpdateUser, onLogout }) {
           )}
         </Card>
       </div>
+
+      <AchievementsSection userRole={currentUser.role} />
     </>
   );
 }
