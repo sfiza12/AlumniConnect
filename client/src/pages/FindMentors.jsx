@@ -1,6 +1,7 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { BadgeCheck, Briefcase, GraduationCap, MessageSquarePlus, Search } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { BadgeCheck, Briefcase, GraduationCap, MessageSquarePlus, Search, Star } from 'lucide-react';
+import { useFavorites } from '../hooks/useFavorites';
 import toast from 'react-hot-toast';
 import { sessionTypes } from '../data/constants';
 import { api } from '../lib/api';
@@ -27,9 +28,12 @@ export function FindMentors({ mentors, domains, currentUser, loading, onRefreshS
   const [preferredTime, setPreferredTime] = React.useState('');
   const [preferredMode, setPreferredMode] = React.useState('Google Meet');
   const [saving, setSaving] = React.useState(false);
+  const [showFavoritesOnly, setShowFavoritesOnly] = React.useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const companies = [...new Set(mentors.map((mentor) => mentor.company))].sort();
   const filtered = mentors.filter((mentor) => {
+    if (showFavoritesOnly && !isFavorite(mentor.alumni_id)) return false;
     const text = `${mentor.name} ${mentor.company} ${mentor.role} ${mentor.domains?.join(' ')}`.toLowerCase();
     return (
       (!query || text.includes(query.toLowerCase())) &&
@@ -105,6 +109,28 @@ export function FindMentors({ mentors, domains, currentUser, loading, onRefreshS
         </div>
       </Card>
 
+      <div className="mb-4 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setShowFavoritesOnly((v) => !v)}
+          className={cn(
+            'group/fav inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-all duration-200',
+            showFavoritesOnly
+              ? 'border-amber-400/40 bg-amber-400/10 text-amber-300 shadow-lg shadow-amber-900/20'
+              : 'border-white/10 bg-zinc-900/60 text-zinc-400 hover:border-amber-400/20 hover:text-amber-300'
+          )}
+        >
+          <Star
+            size={15}
+            className={cn(
+              'transition-all duration-200',
+              showFavoritesOnly ? 'fill-amber-300 text-amber-300' : 'text-zinc-500 group-hover/fav:text-amber-400'
+            )}
+          />
+          Favorites Only
+        </button>
+      </div>
+
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((item) => <Skeleton key={item} className="h-72" />)}
@@ -112,7 +138,14 @@ export function FindMentors({ mentors, domains, currentUser, loading, onRefreshS
       ) : filtered.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((mentor, index) => (
-            <MentorCard key={mentor.alumni_id} mentor={mentor} index={index} onRequest={openRequest} />
+            <MentorCard
+              key={mentor.alumni_id}
+              mentor={mentor}
+              index={index}
+              onRequest={openRequest}
+              isFavorite={isFavorite(mentor.alumni_id)}
+              onToggleFavorite={() => toggleFavorite(mentor.alumni_id)}
+            />
           ))}
         </div>
       ) : (
@@ -145,7 +178,7 @@ export function FindMentors({ mentors, domains, currentUser, loading, onRefreshS
   );
 }
 
-function MentorCard({ mentor, index, onRequest }) {
+function MentorCard({ mentor, index, onRequest, isFavorite, onToggleFavorite }) {
   const open = mentor.is_accepting_sessions !== false;
   return (
     <motion.article
@@ -153,9 +186,33 @@ function MentorCard({ mentor, index, onRequest }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.035 }}
       whileHover={{ y: -6 }}
-      className="group rounded-2xl border border-white/10 bg-zinc-950/70 p-5 shadow-2xl shadow-black/10 transition hover:border-indigo-400/30 hover:bg-zinc-900/70"
+      className="group relative rounded-2xl border border-white/10 bg-zinc-950/70 p-5 shadow-2xl shadow-black/10 transition hover:border-indigo-400/30 hover:bg-zinc-900/70"
     >
-      <div className="flex items-start justify-between gap-4">
+      {/* Favorite star button */}
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); onToggleFavorite(); }}
+        className="absolute right-3 top-3 z-10 rounded-full p-1.5 transition-all duration-200 hover:bg-white/10"
+        aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+      >
+        <motion.div
+          whileTap={{ scale: 0.75 }}
+          animate={isFavorite ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+          transition={{ duration: 0.3 }}
+        >
+          <Star
+            size={18}
+            className={cn(
+              'transition-all duration-200',
+              isFavorite
+                ? 'fill-amber-300 text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.4)]'
+                : 'text-zinc-600 hover:text-amber-400'
+            )}
+          />
+        </motion.div>
+      </button>
+
+      <div className="flex items-start justify-between gap-4 pr-8">
         <div className="flex items-center gap-3">
           <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-400 to-violet-500 text-sm font-bold text-white shadow-lg shadow-indigo-950/30">{initials(mentor.name)}</div>
           <div>
