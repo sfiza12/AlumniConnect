@@ -28,6 +28,7 @@ import { SectionHeader } from '../components/SectionHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { initials, formatDateTime } from '../lib/utils';
+import FeaturedAlumni from '../components/FeaturedAlumni';
 
 // ─── Colour palette for charts ────────────────────────────────────────────────
 const palette = ['#818cf8', '#38bdf8', '#34d399', '#fbbf24', '#fb7185'];
@@ -286,8 +287,12 @@ export function Dashboard({ stats }) {
         </AnimCard>
       </div>
 
-      {/* ── Recently active alumni ───────────────────────────────────────── */}
       <AnimCard delay={0.4}>
+        <FeaturedAlumni />
+      </AnimCard>
+
+      {/* ── Recently active alumni ───────────────────────────────────────── */}
+      <AnimCard delay={0.45}>
         <Card>
           <CardHeader className="flex flex-row items-center gap-2">
             <BookOpen size={17} className="text-violet-400" />
